@@ -20,7 +20,7 @@
 
 const MITTENTE = 'Terreno Cycling Therapy';   // nome mostrato come mittente
 const EMAIL_MITTENTE = 'amministrazione@terrenocyclingtherapy.com'; // indirizzo da cui partono le ricevute
-const LIMITE_GIORNALIERO = 90;                  // Gmail gratuito: circa 100 email al giorno
+const LIMITE_GIORNALIERO = 1000;                // Google Workspace: fino a 1500 email al giorno
 
 function doPost(e) {
   try {
