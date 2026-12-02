@@ -1,4 +1,4 @@
-const CACHE = 'terreno-ricevute-v7';
+const CACHE = 'terreno-ricevute-v8';
 const FILES = [
   './', './index.html', './manifest.webmanifest',
   './jspdf.umd.min.js', './xlsx.full.min.js', './bebas.woff2',
