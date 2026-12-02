@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<title>Terreno – Ricevute</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+/* VOICE: sobrio, da ufficio di un'associazione: nero su bianco come il marchio
+   IDEA: il bollettario delle ricevute, con matrice e numero progressivo
+   PICTURE: la ricevuta stessa e i numeri del riepilogo, grandi
+   COLOUR/TYPE: bianco, nero inchiostro, verde "inviata", Bebas Neue come il logo
+   LAYOUT: app a schermo singolo, barra in basso a 4 voci */
+@font-face{font-family:Bebas;src:url(bebas.woff2) format('woff2');font-display:swap}
+:root{--bg:#fff;--ink:#111;--mut:#6b6b6b;--line:#e3e3e3;--soft:#f4f4f2;--ok:#17834a;--okbg:#e5f4ea;--warn:#b54708;--warnbg:#fff3e0;--bad:#c0262d;
+--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Roboto,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent}
+body{padding-bottom:calc(76px + var(--safe-b))}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--ink);padding:calc(10px + var(--safe-t)) 16px 10px;display:flex;align-items:center;gap:12px}
+header img{height:38px}
+header h1{font:400 26px/1 Bebas,Impact,sans-serif;letter-spacing:.04em;margin:0}
+header small{display:block;color:var(--mut);font-size:12px;letter-spacing:.02em}
+main{max-width:760px;margin:0 auto;padding:16px}
+.view{display:none}.view.on{display:block}
+h2{font:400 34px/1.05 Bebas,Impact,sans-serif;letter-spacing:.03em;margin:6px 0 14px}
+h3{font-size:15px;margin:22px 0 8px;color:var(--mut);font-weight:600}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--ink);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:var(--safe-b)}
+nav button{background:none;border:0;color:#bbb;font:600 11px/1.2 system-ui,sans-serif;padding:10px 4px 12px;min-height:60px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
+nav button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2}
+nav button.on{color:#fff}
+nav button.on svg{stroke-width:2.6}
+label{display:block;font-size:14px;font-weight:600;margin:14px 0 6px}
+input,select,textarea{width:100%;font:16px system-ui,sans-serif;padding:12px;border:1.5px solid #cfcfcf;border-radius:10px;background:#fff;color:var(--ink);min-height:48px}
+textarea{min-height:150px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid #111;outline-offset:1px;border-color:#111}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.row>div>label{margin-top:14px}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--ink);border-radius:12px;overflow:hidden}
+.seg button{border:0;background:#fff;font:700 16px system-ui,sans-serif;padding:12px;min-height:50px;cursor:pointer;color:var(--ink)}
+.seg button.on{background:var(--ink);color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:2px solid var(--ink);background:var(--ink);color:#fff;font:700 16px system-ui,sans-serif;padding:12px 18px;border-radius:12px;min-height:50px;cursor:pointer;text-decoration:none}
+.btn.ghost{background:#fff;color:var(--ink)}
+.btn.ok{background:var(--ok);border-color:var(--ok)}
+.btn.danger{background:#fff;color:var(--bad);border-color:var(--bad)}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.4}
+.actions{display:grid;gap:10px;margin-top:22px}
+.hint{font-size:13px;color:var(--mut);margin:6px 0 0}
+.alert{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:14px;margin-top:10px}
+.big{font:400 56px/1 Bebas,Impact,sans-serif;letter-spacing:.02em;white-space:nowrap}
+.kpis{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.kpi{border:2px solid var(--ink);border-radius:14px;padding:14px}
+.kpi.hero{grid-column:1/-1;background:var(--ink);color:#fff}
+.kpi .lab{font-size:13px;font-weight:600;opacity:.75}
+.kpi .val{font:400 34px/1.1 Bebas,Impact,sans-serif;letter-spacing:.02em;white-space:nowrap}
+.kpi.hero .val{font-size:clamp(48px,14vw,72px)}
+.kpi.click{cursor:pointer}
+.split{display:flex;height:14px;border-radius:7px;overflow:hidden;background:#333;margin:12px 0 6px}
+.split i{display:block;background:#fff}
+.legend{display:flex;justify-content:space-between;font-size:13px;gap:8px;flex-wrap:wrap}
+.months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;align-items:end;height:150px;border-bottom:2px solid var(--ink);padding-top:18px}
+.months div{position:relative;height:100%;display:flex;align-items:flex-end}
+.months b{display:block;width:100%;background:var(--ink);border-radius:4px 4px 0 0;min-height:2px}
+.months b.zero{background:var(--line)}
+.mlab{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;font-size:11px;color:var(--mut);text-align:center;margin-top:4px}
+.mnote{font-size:13px;color:var(--mut);min-height:20px;margin-top:6px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px}
+.chip{flex:none;border:1.5px solid var(--ink);background:#fff;border-radius:99px;padding:8px 14px;font:600 14px system-ui,sans-serif;min-height:40px;cursor:pointer;color:var(--ink)}
+.chip.on{background:var(--ink);color:#fff}
+.list{display:grid;gap:10px}
+.rc{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;background:#fff;text-align:left;width:100%;font:inherit;color:inherit}
+.rc:active{background:var(--soft)}
+.rc .n{font:400 26px/1 Bebas,Impact,sans-serif;border-right:2px dashed var(--line);padding-right:12px;grid-row:1/3;min-width:52px;text-align:center}
+.rc .n small{display:block;font:600 11px system-ui,sans-serif;color:var(--mut)}
+.rc .who{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rc .amt{font-weight:800;white-space:nowrap;text-align:right}
+.rc .meta{font-size:13px;color:var(--mut);display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.rc .st{grid-column:3;text-align:right}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:2px 8px;background:var(--soft);white-space:nowrap}
+.tag.ok{background:var(--okbg);color:var(--ok)}
+.tag.todo{background:var(--warnbg);color:var(--warn)}
+.empty{border:2px dashed var(--line);border-radius:14px;padding:28px 16px;text-align:center;color:var(--mut)}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.tools input{flex:1 1 200px}
+.sumline{font-size:14px;color:var(--mut);margin:-4px 0 12px}
+.top li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.top{list-style:none;margin:0;padding:0}
+.top span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top span:last-child{font-weight:700;white-space:nowrap}
+/* foglio dettaglio */
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center}
+.sheet.on{display:flex}
+.panel{background:#fff;width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 18px calc(22px + var(--safe-b))}
+.receipt{border:2px solid var(--ink);border-radius:6px;padding:16px;position:relative;background:#fff}
+.receipt:before{content:"";position:absolute;left:-2px;right:-2px;top:-10px;height:10px;background:radial-gradient(circle at 6px 10px,transparent 5px,var(--ink) 5px 6px,transparent 6px) repeat-x;background-size:12px 10px}
+.receipt .top2{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:8px}
+.receipt .top2 b{font:400 28px/1 Bebas,Impact,sans-serif;letter-spacing:.03em}
+.kv{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:4px 10px;font-size:15px}
+.kv dt{color:var(--mut)}.kv dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.toast{position:fixed;left:50%;bottom:calc(84px + var(--safe-b));transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-size:15px;z-index:30;opacity:0;pointer-events:none;transition:opacity .2s;max-width:92vw;text-align:center}
+.toast.on{opacity:1}
+.install{display:none;margin-bottom:14px}
+.calhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.calhead h2{margin:0;text-transform:capitalize}
+.calnav{display:flex;gap:8px}
+.calnav button{width:46px;height:46px;border-radius:12px;border:2px solid var(--ink);background:#fff;font:700 20px system-ui;cursor:pointer;color:var(--ink)}
+.caltot{font-size:14px;color:var(--mut);margin:0 0 12px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal .wd{font-size:12px;font-weight:700;color:var(--mut);text-align:center;padding:4px 0}
+.cal .d{aspect-ratio:1/1.05;border:1.5px solid var(--line);border-radius:10px;background:#fff;padding:4px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;cursor:pointer;font:600 14px system-ui;color:var(--ink);text-align:left;overflow:hidden}
+.cal .d.out{visibility:hidden}
+.cal .d.has{background:var(--ink);color:#fff;border-color:var(--ink)}
+.cal .d.today{outline:2.5px solid var(--ok);outline-offset:-1px}
+.cal .d.sel{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--ink)}
+.cal .d small{font-size:10px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.cal .d i{font-style:normal;font-size:10px;opacity:.8}
+.daybox{margin-top:16px}
+.daybox h3{margin-top:0}
+.yoy{font-size:13px;margin-top:8px;opacity:.85}
+details.mt{border:1.5px solid var(--line);border-radius:12px;padding:4px 14px 14px;margin-top:10px}
+details.mt summary{font-weight:700;padding:12px 0 4px;cursor:pointer;min-height:44px}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(min-width:700px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}.kpi.hero{grid-column:span 2}.sheet{align-items:center}.panel{border-radius:20px}}
+@media(max-width:380px){.row{grid-template-columns:1fr}.kv{grid-template-columns:1fr}.kv dt{margin-top:6px}}
+</style>
+</head>
+<body>
+<header>
+  <img src="logo.jpg" alt="Terreno Cycling Therapy">
+  <div><h1>Ricevute</h1><small>Pagamenti e ricevute</small></div>
+</header>
+
+<main>
+  <!-- DASHBOARD -->
+  <section class="view on" id="v-dash">
+    <button class="btn wide install" id="installBtn">Installa l'app sul telefono</button>
+    <div class="chips" id="dashYears"></div>
+    <div class="kpis">
+      <div class="kpi hero">
+        <div class="lab" id="kTotLab">Totale incassato</div>
+        <div class="val" id="kTot">€ 0,00</div>
+        <div class="split" id="kSplit"><i style="width:50%"></i></div>
+        <div class="legend"><span id="kCash">Contanti</span><span id="kBank">Bonifico</span></div>
+        <div class="yoy" id="kYoy"></div>
+      </div>
+      <div class="kpi"><div class="lab">Ricevute emesse</div><div class="val" id="kCount">0</div></div>
+      <div class="kpi click" id="kTodoBox"><div class="lab">Da inviare</div><div class="val" id="kTodo">0</div></div>
+    </div>
+    <h3>Incassi per mese</h3>
+    <div class="months" id="months"></div>
+    <div class="mlab"><span>G</span><span>F</span><span>M</span><span>A</span><span>M</span><span>G</span><span>L</span><span>A</span><span>S</span><span>O</span><span>N</span><span>D</span></div>
+    <div class="mnote" id="mnote">Tocca una colonna per vedere il totale del mese.</div>
+    <h3>Ultime ricevute</h3>
+    <div class="list" id="recent"></div>
+    <h3>Chi ha versato di più</h3>
+    <ul class="top" id="topPayers"></ul>
+  </section>
+
+  <!-- NUOVA -->
+  <section class="view" id="v-new">
+    <h2 id="formTitle">Nuovo pagamento</h2>
+    <form id="form" autocomplete="off" novalidate>
+      <div class="row">
+        <div><label for="fNum">Numero ricevuta</label><input id="fNum" inputmode="numeric" pattern="[0-9]*" required></div>
+        <div><label for="fData">Data pagamento</label><input id="fData" type="date" required></div>
+      </div>
+      <label for="fImp">Importo (€)</label>
+      <input id="fImp" inputmode="decimal" placeholder="0,00" required>
+      <p class="hint" id="fLettere"></p>
+      <label>Modalità di pagamento</label>
+      <div class="seg" id="fMetodo"><button type="button" data-m="contanti" class="on">Contanti</button><button type="button" data-m="bonifico">Bonifico</button></div>
+      <div id="cashWarn" class="alert" hidden>Attenzione: in Italia i pagamenti in contanti devono essere inferiori a 5.000 €.</div>
+      <div id="rifBox" hidden><label for="fRif">Riferimento bonifico (CRO/TRN) – facoltativo</label><input id="fRif"></div>
+      <label for="fNome">Nominativo (ricevuto da)</label>
+      <input id="fNome" list="nomi" required autocapitalize="words">
+      <datalist id="nomi"></datalist>
+      <label for="fEmail">Email destinatario</label>
+      <input id="fEmail" type="email" inputmode="email" autocapitalize="off">
+      <label for="fCaus">Causale</label>
+      <select id="fCaus"><option value="">— Seleziona —</option><option value="Quota associativa">Quota associativa</option><option value="Erogazione liberale">Erogazione liberale</option><option value="Merchandising">Merchandising</option></select>
+      <p class="hint" id="fErr" style="color:var(--bad)"></p>
+      <div class="actions">
+        <button class="btn wide" type="submit" id="saveBtn">Registra ed emetti ricevuta</button>
+        <button class="btn ghost wide" type="button" id="cancelEdit" hidden>Annulla modifica</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ARCHIVIO -->
+  <section class="view" id="v-list">
+    <h2>Archivio ricevute</h2>
+    <div class="chips" id="listYears"></div>
+    <div class="tools">
+      <input id="q" type="search" placeholder="Cerca nome, numero, email…" aria-label="Cerca">
+      <select id="fStato" aria-label="Stato" style="flex:0 1 160px"><option value="">Tutte</option><option value="todo">Da inviare</option><option value="ok">Inviate</option></select>
+    </div>
+    <div class="sumline" id="sumline"></div>
+    <div class="list" id="list"></div>
+    <div class="actions"><button class="btn ghost wide" id="xlsBtn">Esporta Excel (ricevute e nominativi)</button></div>
+  </section>
+
+  <!-- CALENDARIO -->
+  <section class="view" id="v-cal">
+    <div class="calhead"><h2 id="calTitle">Calendario</h2><div class="calnav"><button id="calPrev" aria-label="Mese precedente">‹</button><button id="calNext" aria-label="Mese successivo">›</button></div></div>
+    <p class="caltot" id="calTot"></p>
+    <div class="cal" id="cal"></div>
+    <div class="actions" style="margin-top:12px"><button class="btn ghost wide" id="calToday">Vai a oggi</button></div>
+    <div class="daybox" id="daybox"></div>
+  </section>
+
+  <!-- IMPOSTAZIONI -->
+  <section class="view" id="v-set">
+    <h2>Impostazioni</h2>
+    <form id="setForm" novalidate>
+      <label for="sEnte">Intestazione (nome ente)</label><input id="sEnte">
+      <label for="sInd">Indirizzo</label><input id="sInd">
+      <label for="sCf">Codice fiscale / P. IVA</label><input id="sCf">
+      <label for="sLuogo">Luogo di emissione (es. città)</label><input id="sLuogo">
+      <label for="sFirma">Firma / responsabile</label><input id="sFirma">
+      <label for="sCaus">Causale predefinita</label><select id="sCaus"><option value="">Nessuna</option><option value="Quota associativa">Quota associativa</option><option value="Erogazione liberale">Erogazione liberale</option><option value="Merchandising">Merchandising</option></select>
+      <h3>Email</h3>
+      <p class="hint">Puoi usare: {numero} {nome} {importo} {data} {causale}. Se il testo di una causale è vuoto, si usa quello generale.</p>
+      <details class="mt" open><summary>Testo generale (nessuna causale)</summary>
+        <label for="sOgg">Oggetto</label><input id="sOgg">
+        <label for="sTesto">Testo</label><textarea id="sTesto"></textarea></details>
+      <details class="mt"><summary>Quota associativa</summary>
+        <label for="sOggQa">Oggetto</label><input id="sOggQa">
+        <label for="sTestoQa">Testo</label><textarea id="sTestoQa"></textarea></details>
+      <details class="mt"><summary>Erogazione liberale</summary>
+        <label for="sOggEl">Oggetto</label><input id="sOggEl">
+        <label for="sTestoEl">Testo</label><textarea id="sTestoEl"></textarea></details>
+      <details class="mt"><summary>Merchandising</summary>
+        <label for="sOggMer">Oggetto</label><input id="sOggMer">
+        <label for="sTestoMer">Testo</label><textarea id="sTestoMer"></textarea></details>
+      <div class="actions"><button class="btn wide" type="submit">Salva impostazioni</button></div>
+    </form>
+    <h3>Backup dei dati</h3>
+    <p class="hint">I dati restano solo su questo telefono. Fai un backup ogni tanto (o prima di cambiare telefono).</p>
+    <div class="actions">
+      <button class="btn ghost wide" id="bkOut">Scarica backup</button>
+      <label class="btn ghost wide" style="margin:0">Ripristina da backup<input type="file" id="bkIn" accept=".json,application/json" hidden></label>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <button data-v="dash" class="on"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Riepilogo</button>
+  <button data-v="new"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Nuovo</button>
+  <button data-v="cal"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendario</button>
+  <button data-v="list"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Archivio</button>
+  <button data-v="set"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Impostazioni</button>
+</nav>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle">
+  <div class="panel" id="panel"></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="jspdf.umd.min.js"></script>
+<script src="xlsx.full.min.js"></script>
+<script>if(!window.XLSX)document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"><\/script>')</script>
+<script>
+{
+const KEY = 'terreno-ricevute-v1';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DEF_SET = {
+  ente: 'Terreno Cycling Therapy', ind: '', cf: '', luogo: '', firma: '',
+  caus: '', ogg: 'Ricevuta n. {numero} – Terreno Cycling Therapy',
+  testo: 'Gentile {nome},\nin allegato la ricevuta n. {numero} del {data} per l\'importo di {importo}.\n\nGrazie!\nTerreno Cycling Therapy',
+  ogg_qa: 'Ricevuta quota associativa n. {numero} – Terreno Cycling Therapy',
+  testo_qa: 'Ciao {nome},\nbenvenuto/a in Terreno Cycling Therapy! In allegato la ricevuta n. {numero} della quota associativa di {importo}, versata il {data}.\n\nCi vediamo in sella!\nTerreno Cycling Therapy',
+  ogg_el: 'Grazie per la tua donazione – ricevuta n. {numero}',
+  testo_el: 'Gentile {nome},\ngrazie di cuore per la tua erogazione liberale di {importo} del {data}: ci aiuta a portare avanti le nostre attività.\nIn allegato la ricevuta n. {numero}.\n\nCon gratitudine,\nTerreno Cycling Therapy',
+  ogg_mer: 'Ricevuta acquisto merchandising n. {numero}',
+  testo_mer: 'Ciao {nome},\ngrazie per il tuo acquisto! In allegato la ricevuta n. {numero} del {data} per l\'importo di {importo}.\n\nTerreno Cycling Therapy'
+};
+const CAUS_KEY = { 'Quota associativa': 'qa', 'Erogazione liberale': 'el', 'Merchandising': 'mer' };
+const mailTpl = (r, f) => { const k = CAUS_KEY[r.causale]; return (k && S.set[f + '_' + k]) || S.set[f]; };
+let S = load();
+function load() {
+  try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && Array.isArray(d.receipts)) return { set: { ...DEF_SET, ...d.set }, receipts: d.receipts }; } catch (e) {}
+  return { set: { ...DEF_SET }, receipts: [] };
+}
+function save() { localStorage.setItem(KEY, JSON.stringify(S)); }
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
+/* ---------- formattazione ---------- */
+const eur = n => (Number(n) || 0).toLocaleString('it-IT', { style: 'currency', currency: 'EUR' });
+const eurPdf = n => '€ ' + (Number(n) || 0).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const dIt = iso => iso ? iso.split('-').reverse().join('/') : '';
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const yearOf = r => Number((r.data || '').slice(0, 4));
+const numLab = r => String(r.num);
+const parseImp = v => { v = String(v).trim().replace(/\s|€/g, ''); if (v.includes(',')) v = v.replace(/\./g, '').replace(',', '.'); const n = Number(v); return isFinite(n) ? Math.round(n * 100) / 100 : NaN; };
+const U = ['zero','uno','due','tre','quattro','cinque','sei','sette','otto','nove','dieci','undici','dodici','tredici','quattordici','quindici','sedici','diciassette','diciotto','diciannove'];
+const T = ['','','venti','trenta','quaranta','cinquanta','sessanta','settanta','ottanta','novanta'];
+function u100(n) { if (n < 20) return U[n]; let t = T[Math.floor(n / 10)], u = n % 10; if (u === 1 || u === 8) t = t.slice(0, -1); return t + (u ? (u === 3 ? 'tré' : U[u]) : ''); }
+function u1000(n) { const h = Math.floor(n / 100), r = n % 100; let s = h ? (h === 1 ? 'cento' : U[h] + 'cento') : ''; if (h && Math.floor(r / 10) === 8) s = s.slice(0, -1); return s + (r ? u100(r) : ''); }
+function lettere(x) {
+  const n = Math.floor(x), c = Math.round((x - n) * 100);
+  let s = '';
+  if (n === 0) s = 'zero';
+  else { const m = Math.floor(n / 1e6), k = Math.floor(n % 1e6 / 1000), r = n % 1000;
+    if (m) s += m === 1 ? 'unmilione' : u1000(m) + 'milioni';
+    if (k) s += k === 1 ? 'mille' : u1000(k) + 'mila';
+    if (r) s += u1000(r); }
+  return s + '/' + String(c).padStart(2, '0');
+}
+const fill = (tpl, r) => tpl.replace(/\{causale\}/g, r.causale || '').replace(/\{numero\}/g, numLab(r)).replace(/\{nome\}/g, r.nome).replace(/\{importo\}/g, eur(r.importo)).replace(/\{data\}/g, dIt(r.data));
+let toastT;
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 3200); }
+
+/* ---------- navigazione ---------- */
+function show(v) {
+  document.querySelectorAll('.view').forEach(x => x.classList.toggle('on', x.id === 'v-' + v));
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  if (v === 'dash') renderDash(); if (v === 'list') renderList(); if (v === 'cal') renderCal(); if (v === 'new' && !editId) resetForm();
+  scrollTo(0, 0);
+}
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => { if (b.dataset.v !== 'new') editId = null; show(b.dataset.v); });
+
+/* ---------- anni ---------- */
+const curY = () => new Date().getFullYear();
+const years = () => { const y = new Set(S.receipts.map(yearOf)); y.add(curY()); return [...y].sort((a, b) => b - a); };
+let dashYear = curY(), listYear = curY(), seenYear = curY();
+function chips(el, cur, onPick, withAll) {
+  const ys = years(); const opts = withAll ? ['tutti', ...ys] : ys;
+  el.innerHTML = opts.map(y => `<button class="chip ${y == cur ? 'on' : ''}" data-y="${y}">${y === 'tutti' ? 'Tutti gli anni' : y}</button>`).join('');
+  el.querySelectorAll('button').forEach(b => b.onclick = () => onPick(b.dataset.y === 'tutti' ? 'tutti' : Number(b.dataset.y)));
+}
+const sortDesc = a => a.slice().sort((x, y) => (y.data || '').localeCompare(x.data || '') || y.num - x.num);
+
+/* ---------- dashboard ---------- */
+function card(r) {
+  return `<button class="rc" data-id="${esc(r.id)}"><span class="n">${esc(r.num)}<small>${yearOf(r)}</small></span>
+  <span class="who">${esc(r.nome)}</span><span class="amt">${esc(eur(r.importo))}</span>
+  <span class="meta">${esc(dIt(r.data))} · <span class="tag">${r.metodo === 'bonifico' ? 'Bonifico' : 'Contanti'}</span></span>
+  <span class="st">${r.inviata ? '<span class="tag ok">Inviata</span>' : '<span class="tag todo">Da inviare</span>'}</span></button>`;
+}
+function bindCards(el) { el.querySelectorAll('.rc').forEach(b => b.onclick = () => openDetail(b.dataset.id)); }
+function renderDash() {
+  chips($('#dashYears'), dashYear, y => { dashYear = y; renderDash(); });
+  const rs = S.receipts.filter(r => yearOf(r) === dashYear);
+  const tot = rs.reduce((a, r) => a + r.importo, 0);
+  const cash = rs.filter(r => r.metodo !== 'bonifico').reduce((a, r) => a + r.importo, 0);
+  $('#kTotLab').textContent = 'Totale incassato ' + dashYear;
+  $('#kTot').textContent = eur(tot);
+  $('#kSplit').firstElementChild.style.width = (tot ? cash / tot * 100 : 0) + '%';
+  $('#kCash').textContent = 'Contanti ' + eur(cash);
+  $('#kBank').textContent = 'Bonifico ' + eur(tot - cash);
+  $('#kCount').textContent = rs.length;
+  const prev = S.receipts.filter(r => yearOf(r) === dashYear - 1).reduce((a, r) => a + r.importo, 0);
+  $('#kYoy').textContent = prev ? 'Anno ' + (dashYear - 1) + ': ' + eur(prev) + ' (' + (tot >= prev ? '+' : '') + Math.round((tot - prev) / prev * 100) + '%)' : '';
+  $('#kTodo').textContent = rs.filter(r => !r.inviata).length;
+  const m = Array(12).fill(0); rs.forEach(r => m[Number(r.data.slice(5, 7)) - 1] += r.importo);
+  const max = Math.max(...m, 1);
+  const MN = ['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+  $('#months').innerHTML = m.map((v, i) => `<div data-i="${i}" title="${MN[i]}: ${esc(eur(v))}"><b class="${v ? '' : 'zero'}" style="height:${v ? Math.max(v / max * 100, 3) : 1.5}%"></b></div>`).join('');
+  $('#months').querySelectorAll('div').forEach(d => d.onclick = () => { const i = +d.dataset.i; $('#mnote').textContent = MN[i][0].toUpperCase() + MN[i].slice(1) + ' ' + dashYear + ': ' + eur(m[i]) + ' (' + rs.filter(r => +r.data.slice(5, 7) === i + 1).length + ' ricevute)'; });
+  const rec = sortDesc(rs).slice(0, 5);
+  $('#recent').innerHTML = rec.length ? rec.map(card).join('') : '<div class="empty">Nessuna ricevuta nel ' + dashYear + '.<br>Tocca <b>Nuovo</b> per registrare un pagamento.</div>';
+  bindCards($('#recent'));
+  const by = {}; rs.forEach(r => { const k = r.nome.trim(); by[k] = (by[k] || 0) + r.importo; });
+  const top = Object.entries(by).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  $('#topPayers').innerHTML = top.length ? top.map(([n, v]) => `<li><span>${esc(n)}</span><span>${esc(eur(v))}</span></li>`).join('') : '<li><span style="color:var(--mut)">Ancora nessun dato</span><span></span></li>';
+}
+$('#kTodoBox').onclick = () => { listYear = dashYear; $('#fStato').value = 'todo'; show('list'); };
+
+/* ---------- form ---------- */
+let editId = null, metodo = 'contanti';
+function nextNum() { return S.receipts.reduce((a, r) => Math.max(a, r.num), 0) + 1; }
+function setMetodo(m) { metodo = m; $('#fMetodo').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.m === m)); $('#rifBox').hidden = m !== 'bonifico'; checkCash(); }
+$('#fMetodo').querySelectorAll('button').forEach(b => b.onclick = () => setMetodo(b.dataset.m));
+function checkCash() { const v = parseImp($('#fImp').value); $('#cashWarn').hidden = !(metodo === 'contanti' && v >= 5000); }
+$('#fImp').oninput = () => { const v = parseImp($('#fImp').value); $('#fLettere').textContent = v > 0 ? 'In lettere: ' + lettere(v) + ' euro' : ''; checkCash(); };
+$('#fNome').oninput = () => { const n = $('#fNome').value.trim().toLowerCase(); const p = sortDesc(S.receipts).find(r => r.nome.trim().toLowerCase() === n); if (p && !$('#fEmail').value) $('#fEmail').value = p.email || ''; };
+function refreshNames() { const ns = [...new Set(S.receipts.map(r => r.nome.trim()))].sort((a, b) => a.localeCompare(b, 'it')); $('#nomi').innerHTML = ns.map(n => `<option value="${esc(n)}">`).join(''); }
+function setCaus(v) { const sel = $('#fCaus'); if (v && ![...sel.options].some(o => o.value === v)) sel.add(new Option(v, v)); sel.value = v; }
+function resetForm() {
+  editId = null; $('#form').reset(); $('#formTitle').textContent = 'Nuovo pagamento'; $('#saveBtn').textContent = 'Registra ed emetti ricevuta'; $('#cancelEdit').hidden = true;
+  $('#fData').value = today(); $('#fNum').value = nextNum(); setCaus(S.set.caus || ''); $('#fLettere').textContent = ''; $('#fErr').textContent = '';
+  setMetodo('contanti'); refreshNames();
+}
+function editReceipt(id) {
+  const r = S.receipts.find(x => x.id === id); if (!r) return; closeSheet();
+  editId = id; show('new'); refreshNames();
+  $('#formTitle').textContent = 'Modifica ricevuta ' + numLab(r); $('#saveBtn').textContent = 'Salva modifiche'; $('#cancelEdit').hidden = false;
+  $('#fNum').value = r.num; $('#fData').value = r.data; $('#fImp').value = String(r.importo).replace('.', ','); $('#fNome').value = r.nome; $('#fEmail').value = r.email || '';
+  setCaus(r.causale || ''); $('#fRif').value = r.rif || ''; setMetodo(r.metodo); $('#fImp').oninput();
+}
+$('#cancelEdit').onclick = () => { const id = editId; editId = null; show('list'); openDetail(id); };
+$('#form').onsubmit = e => {
+  e.preventDefault();
+  const num = parseInt($('#fNum').value, 10), data = $('#fData').value, imp = parseImp($('#fImp').value), nome = $('#fNome').value.trim(), email = $('#fEmail').value.trim();
+  const err = !num || num < 1 ? 'Inserisci un numero di ricevuta valido.' : !data ? 'Inserisci la data del pagamento.' : !(imp > 0) ? 'Inserisci un importo valido.' : !nome ? 'Inserisci il nominativo.' : email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? 'L\'email non sembra corretta.' : '';
+  const y = Number(data.slice(0, 4));
+  const dup = S.receipts.find(r => r.num === num && r.id !== editId);
+  if (err || dup) { $('#fErr').textContent = err || `Il numero ${num} è già usato.`; return; }
+  const base = { num, data, importo: imp, metodo, rif: metodo === 'bonifico' ? $('#fRif').value.trim() : '', nome, email, causale: $('#fCaus').value.trim() };
+  let id;
+  if (editId) { const r = S.receipts.find(x => x.id === editId); Object.assign(r, base, { modificata: new Date().toISOString() }); id = r.id; toast('Ricevuta aggiornata'); }
+  else { id = 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); S.receipts.push({ id, ...base, inviata: null, creata: new Date().toISOString() }); toast('Ricevuta n. ' + num + ' emessa'); }
+  save(); editId = null; resetForm(); openDetail(id, true);
+};
+
+/* ---------- archivio ---------- */
+function filtered() {
+  const q = $('#q').value.trim().toLowerCase(), st = $('#fStato').value;
+  return sortDesc(S.receipts.filter(r => (listYear === 'tutti' || yearOf(r) === listYear) && (!st || (st === 'ok') === !!r.inviata) &&
+    (!q || [r.nome, r.email, numLab(r), r.causale, r.rif].join(' ').toLowerCase().includes(q))));
+}
+function renderList() {
+  chips($('#listYears'), listYear, y => { listYear = y; renderList(); }, true);
+  const rs = filtered();
+  $('#sumline').textContent = rs.length + (rs.length === 1 ? ' ricevuta' : ' ricevute') + ' · ' + eur(rs.reduce((a, r) => a + r.importo, 0));
+  $('#list').innerHTML = rs.length ? rs.map(card).join('') : '<div class="empty">Nessuna ricevuta trovata.</div>';
+  bindCards($('#list'));
+}
+$('#q').oninput = renderList; $('#fStato').onchange = renderList;
+
+/* ---------- dettaglio ---------- */
+function closeSheet() { $('#sheet').classList.remove('on'); }
+$('#sheet').onclick = e => { if (e.target.id === 'sheet') closeSheet(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+function openDetail(id, fresh) {
+  const r = S.receipts.find(x => x.id === id); if (!r) return;
+  const mail = r.email ? `mailto:${encodeURIComponent(r.email)}?subject=${encodeURIComponent(fill(mailTpl(r, 'ogg'), r))}&body=${encodeURIComponent(fill(mailTpl(r, 'testo'), r))}` : '';
+  $('#panel').innerHTML = `
+  ${fresh ? '<p style="margin:0 0 12px;font-weight:700;color:var(--ok)">✓ Pagamento registrato</p>' : ''}
+  <div class="receipt">
+    <div class="top2"><b id="shTitle">Ricevuta n. ${esc(numLab(r))}</b>${r.inviata ? '<span class="tag ok">Inviata ' + esc(dIt(r.inviata.slice(0, 10))) + '</span>' : '<span class="tag todo">Da inviare</span>'}</div>
+    <dl class="kv">
+      <dt>Data pagamento</dt><dd>${esc(dIt(r.data))}</dd>
+      <dt>Importo</dt><dd>${esc(eur(r.importo))}</dd>
+      <dt>Modalità</dt><dd>${r.metodo === 'bonifico' ? 'Bonifico bancario' : 'Contanti'}${r.rif ? ' · ' + esc(r.rif) : ''}</dd>
+      <dt>Ricevuto da</dt><dd>${esc(r.nome)}</dd>
+      <dt>Email</dt><dd>${esc(r.email || '—')}</dd>
+      ${r.causale ? `<dt>Causale</dt><dd>${esc(r.causale)}</dd>` : ''}
+    </dl>
+  </div>
+  <div class="actions">
+    <button class="btn ok wide" id="aShare">Invia PDF per email</button>
+    ${r.email ? '' : '<p class="hint" style="margin:0">Nessuna email salvata: potrai scegliere il destinatario nell\'app di posta.</p>'}
+    <div class="row" style="gap:10px"><button class="btn ghost" id="aDown">Scarica PDF</button><button class="btn ghost" id="aEdit">Modifica</button></div>
+    ${mail ? `<a class="btn ghost wide" id="aMail" href="${esc(mail)}">Apri email (senza allegato)</a>` : ''}
+    <button class="btn ghost wide" id="aSent">${r.inviata ? 'Segna come da inviare' : 'Segna come inviata'}</button>
+    <button class="btn danger wide" id="aDel">Elimina ricevuta</button>
+    <button class="btn ghost wide" id="aClose">Chiudi</button>
+  </div>`;
+  $('#sheet').classList.add('on');
+  $('#aClose').onclick = () => { closeSheet(); refresh(); };
+  $('#aEdit').onclick = () => editReceipt(id);
+  $('#aDown').onclick = () => { const f = pdfFile(r); dl(f, f.name); };
+  $('#aShare').onclick = () => sharePdf(r);
+  $('#aSent').onclick = () => { r.inviata = r.inviata ? null : new Date().toISOString(); save(); openDetail(id); refresh(); };
+  const del = $('#aDel');
+  del.onclick = () => {
+    if (del.dataset.c) { S.receipts = S.receipts.filter(x => x.id !== id); save(); closeSheet(); refresh(); toast('Ricevuta eliminata'); return; }
+    del.dataset.c = 1; del.textContent = 'Tocca di nuovo per confermare'; setTimeout(() => { if (del.isConnected) { delete del.dataset.c; del.textContent = 'Elimina ricevuta'; } }, 4000);
+  };
+}
+function refresh() { const v = document.querySelector('.view.on').id; if (v === 'v-dash') renderDash(); if (v === 'v-list') renderList(); if (v === 'v-cal') renderCal(); }
+
+/* ---------- PDF ---------- */
+let logoData = null;
+fetch('logo.jpg').then(r => r.blob()).then(b => new Promise(ok => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.readAsDataURL(b); })).then(d => logoData = d).catch(() => {});
+function pdfFile(r) {
+  const { jsPDF } = window.jspdf; const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  const s = S.set, L = 20, R = 190, W = R - L;
+  let y = 18;
+  if (logoData) doc.addImage(logoData, 'JPEG', L, y, 44, 44 * 432 / 676);
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.text(s.ente || '', R, y + 5, { align: 'right' });
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(90);
+  let yy = y + 10; [s.ind, s.cf ? 'C.F./P.IVA ' + s.cf : ''].filter(Boolean).forEach(t => { doc.splitTextToSize(t, 90).forEach(l => { doc.text(l, R, yy, { align: 'right' }); yy += 4.5; }); });
+  doc.setTextColor(0); y = 56;
+  doc.setLineWidth(0.8); doc.line(L, y, R, y); y += 13;
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(22); doc.text('RICEVUTA DI PAGAMENTO', L, y);
+  doc.setFontSize(14); doc.text('N. ' + numLab(r), R, y, { align: 'right' }); y += 10;
+  // tabella principale
+  const rows = [['Numero ricevuta', numLab(r)], ['Data pagamento', dIt(r.data)], ['Importo', eurPdf(r.importo)], ['Modalità di pagamento', r.metodo === 'bonifico' ? 'Bonifico bancario' : 'Contanti']];
+  if (r.metodo === 'bonifico' && r.rif) rows.push(['Riferimento bonifico', r.rif]);
+  doc.setLineWidth(0.3); doc.setDrawColor(0);
+  rows.forEach(([k, v], i) => {
+    const h = 11; if (i % 2 === 0) { doc.setFillColor(244, 244, 242); doc.rect(L, y, W, h, 'F'); }
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(90); doc.text(k, L + 4, y + 7.2);
+    doc.setTextColor(0); doc.setFont('helvetica', 'bold'); doc.setFontSize(k === 'Importo' ? 14 : 12); doc.text(String(v), L + 62, y + 7.4);
+    y += h;
+  });
+  doc.rect(L, y - rows.length * 11, W, rows.length * 11); y += 12;
+  // dichiarazione
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(11);
+  const txt = `Si dichiara di aver ricevuto da ${r.nome} la somma di ${eurPdf(r.importo)} (${lettere(r.importo)} euro), corrisposta ${r.metodo === 'bonifico' ? 'tramite bonifico bancario' : 'in contanti'} in data ${dIt(r.data)}${r.causale ? ', a titolo di: ' + r.causale : ''}.`;
+  const lines = doc.splitTextToSize(txt, W); doc.text(lines, L, y); y += lines.length * 5.6 + 8;
+  doc.setFontSize(10); doc.setTextColor(90); doc.text('Ricevuto da', L, y); doc.setTextColor(0); doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.text(r.nome, L, y + 6);
+  y += 26;
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
+  doc.text((s.luogo ? s.luogo + ', ' : '') + dIt(today()), L, y);
+  doc.text('Firma', R - 60, y - 2); doc.line(R - 60, y + 12, R, y + 12);
+  if (s.firma) { doc.setFontSize(9); doc.setTextColor(90); doc.text(s.firma, R - 60, y + 17); }
+  doc.setFontSize(8); doc.setTextColor(140); doc.text((s.ente || '') + ' · Ricevuta n. ' + numLab(r), L, 287);
+  const name = 'Ricevuta_' + r.num + '-' + yearOf(r) + '_' + r.nome.replace(/[^\p{L}\p{N}]+/gu, '_').replace(/^_|_$/g, '') + '.pdf';
+  return new File([doc.output('blob')], name, { type: 'application/pdf' });
+}
+let cDl = null;
+if (window.claude && claude.use) claude.use('downloads').then(d => cDl = d).catch(() => {});
+function dl(blob, name) {
+  if (cDl) { cDl.save({ filename: name, data: blob }).catch(e => { if (e && e.code !== 'declined') toast('Download non disponibile qui'); }); return; }
+  const u = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); }
+async function sharePdf(r) {
+  const f = pdfFile(r);
+  if (!cDl && navigator.canShare && navigator.canShare({ files: [f] })) {
+    if (r.email && navigator.clipboard) { try { await navigator.clipboard.writeText(r.email); } catch (e) {} }
+    try {
+      await navigator.share({ files: [f], title: fill(mailTpl(r, 'ogg'), r), text: fill(mailTpl(r, 'testo'), r) });
+      r.inviata = new Date().toISOString(); save(); openDetail(r.id); refresh();
+      toast('Condivisa. Segnata come inviata.');
+    } catch (e) { if (e.name !== 'AbortError') toast('Condivisione non riuscita: usa "Scarica PDF".'); }
+    if (r.email) toast('Indirizzo ' + r.email + ' copiato: incollalo nel campo "A".');
+  } else {
+    dl(f, f.name); toast('PDF scaricato. Allegalo all\'email.');
+    if (r.email) setTimeout(() => { location.href = `mailto:${encodeURIComponent(r.email)}?subject=${encodeURIComponent(fill(mailTpl(r, 'ogg'), r))}&body=${encodeURIComponent(fill(mailTpl(r, 'testo'), r))}`; }, 600);
+  }
+}
+
+/* ---------- Excel ---------- */
+$('#xlsBtn').onclick = () => {
+  const rs = filtered().slice().reverse();
+  if (!rs.length) { toast('Nessuna ricevuta da esportare'); return; }
+  const head = ['N. ricevuta', 'Anno', 'Data pagamento', 'Nominativo', 'Email', 'Importo (€)', 'Modalità', 'Rif. bonifico', 'Causale', 'Inviata il'];
+  const body = rs.map(r => [r.num, yearOf(r), new Date(r.data + 'T12:00:00'), r.nome, r.email || '', r.importo, r.metodo === 'bonifico' ? 'Bonifico' : 'Contanti', r.rif || '', r.causale || '', r.inviata ? new Date(r.inviata) : '']);
+  const n = body.length;
+  const ws = XLSX.utils.aoa_to_sheet([head, ...body], { cellDates: true });
+  XLSX.utils.sheet_add_aoa(ws, [['', '', '', 'TOTALE', '', { t: 'n', f: `SUM(F2:F${n + 1})` }]], { origin: n + 1 });
+  for (let i = 2; i <= n + 2; i++) { const c = ws['F' + i]; if (c) c.z = '#,##0.00'; ['C', 'J'].forEach(k => { const d = ws[k + i]; if (d && d.t === 'd') d.z = 'dd/mm/yyyy'; }); }
+  ws['!cols'] = [8, 6, 13, 26, 28, 12, 11, 18, 28, 12].map(w => ({ wch: w }));
+  ws['!autofilter'] = { ref: `A1:J${n + 1}` };
+  // foglio nominativi
+  const by = {}; rs.forEach(r => { const k = r.nome.trim(); by[k] = by[k] || { email: '', n: 0, tot: 0, cont: 0, bon: 0 }; const o = by[k]; o.email = r.email || o.email; o.n++; o.tot += r.importo; r.metodo === 'bonifico' ? o.bon += r.importo : o.cont += r.importo; });
+  const nh = ['Nominativo', 'Email', 'N. ricevute', 'Totale (€)', 'Contanti (€)', 'Bonifico (€)'];
+  const nb = Object.entries(by).sort((a, b) => a[0].localeCompare(b[0], 'it')).map(([k, o]) => [k, o.email, o.n, o.tot, o.cont, o.bon]);
+  const ws2 = XLSX.utils.aoa_to_sheet([nh, ...nb]);
+  for (let i = 2; i <= nb.length + 1; i++) ['D', 'E', 'F'].forEach(k => { if (ws2[k + i]) ws2[k + i].z = '#,##0.00'; });
+  ws2['!cols'] = [26, 28, 11, 12, 12, 12].map(w => ({ wch: w }));
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Ricevute'); XLSX.utils.book_append_sheet(wb, ws2, 'Nominativi');
+  const out = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+  const name = 'Ricevute_' + (listYear === 'tutti' ? 'tutte' : listYear) + '.xlsx';
+  const file = new File([out], name, { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  dl(file, name); toast('Excel esportato: ' + name);
+};
+
+/* ---------- impostazioni e backup ---------- */
+const SF = { ente: 'sEnte', ind: 'sInd', cf: 'sCf', luogo: 'sLuogo', firma: 'sFirma', caus: 'sCaus', ogg: 'sOgg', testo: 'sTesto', ogg_qa: 'sOggQa', testo_qa: 'sTestoQa', ogg_el: 'sOggEl', testo_el: 'sTestoEl', ogg_mer: 'sOggMer', testo_mer: 'sTestoMer' };
+function loadSet() { for (const k in SF) $('#' + SF[k]).value = S.set[k] || ''; }
+$('#setForm').onsubmit = e => { e.preventDefault(); for (const k in SF) S.set[k] = $('#' + SF[k]).value.trim(); if (!S.set.ogg) S.set.ogg = DEF_SET.ogg; if (!S.set.testo) S.set.testo = DEF_SET.testo; save(); loadSet(); toast('Impostazioni salvate'); };
+$('#bkOut').onclick = () => { dl(new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' }), 'backup_ricevute_' + today() + '.json'); toast('Backup scaricato'); };
+$('#bkIn').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try { const d = JSON.parse(await f.text()); if (!Array.isArray(d.receipts)) throw 0;
+    const ids = new Set(S.receipts.map(r => r.id)); let added = 0;
+    d.receipts.forEach(r => { if (r && r.id && !ids.has(r.id) && r.data && r.nome) { S.receipts.push(r); added++; } });
+    if (d.set) S.set = { ...S.set, ...d.set }; save(); loadSet(); toast('Ripristino completato: ' + added + ' ricevute aggiunte');
+  } catch (err) { toast('File di backup non valido'); }
+  e.target.value = '';
+};
+
+/* ---------- installazione ---------- */
+let deferred = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; $('#installBtn').style.display = 'flex'; });
+$('#installBtn').onclick = async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice; deferred = null; $('#installBtn').style.display = 'none'; };
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+
+/* ---------- calendario ---------- */
+const MESI = ['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+let calY = curY(), calM = new Date().getMonth(), calSel = null;
+const iso = (y, m, d) => y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+function renderCal() {
+  $('#calTitle').textContent = MESI[calM] + ' ' + calY;
+  const pre = iso(calY, calM, 1).slice(0, 8);
+  const days = new Date(calY, calM + 1, 0).getDate(), lead = (new Date(calY, calM, 1).getDay() + 6) % 7;
+  const byDay = {}; S.receipts.forEach(r => { if (r.data && r.data.startsWith(pre)) (byDay[r.data] = byDay[r.data] || []).push(r); });
+  const mrs = Object.values(byDay).flat();
+  $('#calTot').textContent = mrs.length ? mrs.length + (mrs.length === 1 ? ' ricevuta' : ' ricevute') + ' · ' + eur(mrs.reduce((a, r) => a + r.importo, 0)) : 'Nessun pagamento in questo mese';
+  let h = ['Lu','Ma','Me','Gi','Ve','Sa','Do'].map(d => `<div class="wd">${d}</div>`).join('');
+  for (let i = 0; i < lead; i++) h += '<div class="d out"></div>';
+  const td = today();
+  for (let d = 1; d <= days; d++) {
+    const k = iso(calY, calM, d), rs = byDay[k] || [];
+    const tot = rs.reduce((a, r) => a + r.importo, 0);
+    h += `<button class="d ${rs.length ? 'has' : ''} ${k === td ? 'today' : ''} ${k === calSel ? 'sel' : ''}" data-k="${k}" aria-label="${d} ${MESI[calM]}${rs.length ? ', ' + rs.length + ' pagamenti' : ''}"><span>${d}</span>${rs.length ? `<small>${esc(Math.round(tot).toLocaleString('it-IT'))} €</small><i>${rs.length > 1 ? rs.length + ' ric.' : ''}</i>` : ''}</button>`;
+  }
+  $('#cal').innerHTML = h;
+  $('#cal').querySelectorAll('.d[data-k]').forEach(b => b.onclick = () => { calSel = b.dataset.k; renderCal(); });
+  const box = $('#daybox');
+  if (!calSel || !calSel.startsWith(pre)) { box.innerHTML = '<p class="hint">Tocca un giorno per vedere i pagamenti o registrarne uno nuovo in quella data.</p>'; return; }
+  const rs = byDay[calSel] || [];
+  box.innerHTML = `<h3>${esc(dIt(calSel))}</h3><div class="list">${rs.length ? rs.map(card).join('') : '<div class="empty">Nessun pagamento in questo giorno.</div>'}</div>
+  <div class="actions"><button class="btn wide" id="calNew">Nuovo pagamento il ${esc(dIt(calSel))}</button></div>`;
+  bindCards(box);
+  $('#calNew').onclick = () => { editId = null; show('new'); $('#fData').value = calSel; };
+}
+$('#calPrev').onclick = () => { calM--; if (calM < 0) { calM = 11; calY--; } renderCal(); };
+$('#calNext').onclick = () => { calM++; if (calM > 11) { calM = 0; calY++; } renderCal(); };
+$('#calToday').onclick = () => { calY = curY(); calM = new Date().getMonth(); calSel = today(); renderCal(); };
+
+/* ---------- passaggio al nuovo anno (la numerazione continua) ---------- */
+function checkYear() {
+  const y = curY(); if (y === seenYear) return;
+  seenYear = y; dashYear = y; listYear = y; calY = y; calM = new Date().getMonth();
+  if (!editId) resetForm(); refresh();
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkYear(); });
+setInterval(checkYear, 60000);
+
+loadSet(); resetForm(); renderDash();
+}
+</script>
+</body>
+</html>
