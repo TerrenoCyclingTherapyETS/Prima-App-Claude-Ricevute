@@ -262,6 +262,14 @@ body.locked #lock{display:block}
         <label for="sTestoMer">Testo</label><textarea id="sTestoMer"></textarea></details>
       <div class="actions"><button class="btn wide" type="submit">Salva impostazioni</button></div>
     </form>
+    <h3>Invio automatico email</h3>
+    <p class="hint">Le email partono dalla Gmail dell'associazione tramite il servizio Google Apps Script collegato.</p>
+    <label for="sMailUrl">Indirizzo del servizio di invio (URL Apps Script)</label>
+    <input id="sMailUrl" type="url" inputmode="url" autocapitalize="off" placeholder="https://script.google.com/macros/s/…/exec">
+    <label class="chk" style="display:flex;gap:10px;align-items:center;font-weight:600;margin-top:14px"><input id="sAuto" type="checkbox" style="width:24px;min-height:24px;height:24px"> Invia subito la ricevuta quando registro un pagamento</label>
+    <div id="mailCodeBox" hidden><label for="sMailCode">Codice dell'associazione (serve per autorizzare l'invio)</label><input id="sMailCode" autocapitalize="characters"></div>
+    <p class="hint" id="mailStatus"></p>
+    <div class="actions"><button class="btn ghost wide" id="mailSave" type="button">Salva e prova il collegamento</button></div>
     <h3>Sicurezza</h3>
     <label for="sLock">Blocco automatico dopo</label>
     <select id="sLock"><option value="0">Subito, ogni volta che esci dall'app</option><option value="1">1 minuto</option><option value="5">5 minuti</option><option value="15">15 minuti</option><option value="60">1 ora</option></select>
@@ -472,8 +480,8 @@ function openDetail(id, fresh) {
     </dl>
   </div>
   <div class="actions">
-    <button class="btn ok wide" id="aShare">Invia PDF per email</button>
-    ${r.email ? '' : '<p class="hint" style="margin:0">Nessuna email salvata: potrai scegliere il destinatario nell\'app di posta.</p>'}
+    ${S.set.mailUrl && r.email ? `<button class="btn ok wide" id="aAuto">${r.inviata ? 'Invia di nuovo per email' : 'Invia email a ' + esc(r.email)}</button><p class="hint" id="aAutoMsg" style="margin:0"></p><button class="btn ghost wide" id="aShare">Condividi PDF con un'altra app</button>` : `<button class="btn ok wide" id="aShare">Invia PDF per email</button>`}
+    ${r.email ? '' : '<p class="hint" style="margin:0">Nessuna email salvata: aggiungila con "Modifica" per l\'invio automatico, oppure scegli il destinatario nell\'app di posta.</p>'}
     <div class="row" style="gap:10px"><button class="btn ghost" id="aDown">Scarica PDF</button><button class="btn ghost" id="aEdit">Modifica</button></div>
     ${mail ? `<a class="btn ghost wide" id="aMail" href="${esc(mail)}">Apri email (senza allegato)</a>` : ''}
     <button class="btn ghost wide" id="aSent">${r.inviata ? 'Segna come da inviare' : 'Segna come inviata'}</button>
@@ -485,6 +493,8 @@ function openDetail(id, fresh) {
   $('#aEdit').onclick = () => editReceipt(id);
   $('#aDown').onclick = () => { const f = pdfFile(r); dl(f, f.name); };
   $('#aShare').onclick = () => sharePdf(r);
+  if ($('#aAuto')) $('#aAuto').onclick = () => sendAuto(r);
+  if (fresh && S.set.mailUrl && S.set.autoSend && r.email && !r.inviata) sendAuto(r);
   $('#aSent').onclick = () => { r.inviata = r.inviata ? null : new Date().toISOString(); save(); openDetail(id); refresh(); };
   const del = $('#aDel');
   del.onclick = () => {
@@ -539,6 +549,29 @@ if (window.claude && claude.use) claude.use('downloads').then(d => cDl = d).catc
 function dl(blob, name) {
   if (cDl) { cDl.save({ filename: name, data: blob }).catch(e => { if (e && e.code !== 'declined') toast('Download non disponibile qui'); }); return; }
   const u = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); }
+function b64(blob) { return new Promise((ok, ko) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(',')[1]); fr.onerror = ko; fr.readAsDataURL(blob); }); }
+const MAIL_ERR = { codice: "Codice dell'associazione non accettato dal servizio di invio.", email: "Indirizzo email del destinatario non valido.", limite: "Raggiunto il limite giornaliero di email: riprova domani." };
+async function callMail(payload) {
+  const res = await fetch(S.set.mailUrl, { method: 'POST', body: JSON.stringify(payload) });
+  const d = await res.json(); if (!d.ok) throw new Error(MAIL_ERR[d.error] || ('Errore del servizio: ' + d.error)); return d;
+}
+let sending = false;
+async function sendAuto(r) {
+  const btn = $('#aAuto'), msg = $('#aAutoMsg');
+  if (sending) return;
+  if (!A.code) { toast("Inserisci il codice dell'associazione in Impostazioni → Invio automatico"); closeSheet(); show('set'); return; }
+  if (!navigator.onLine) { if (msg) msg.textContent = 'Sei offline: invia quando torna la connessione.'; return; }
+  sending = true; if (btn) { btn.disabled = true; btn.textContent = 'Invio in corso…'; } if (msg) msg.textContent = '';
+  try {
+    const f = pdfFile(r);
+    await callMail({ code: A.code, to: r.email, subject: fill(mailTpl(r, 'ogg'), r), body: fill(mailTpl(r, 'testo'), r), filename: f.name, pdf: await b64(f), num: r.num });
+    r.inviata = new Date().toISOString(); r.via = 'auto'; save();
+    toast('Email inviata a ' + r.email); openDetail(r.id); refresh();
+  } catch (e) {
+    if (btn) { btn.disabled = false; btn.textContent = 'Riprova invio'; }
+    if (msg) { msg.style.color = 'var(--bad)'; msg.textContent = e.message && !/Failed to fetch|NetworkError|JSON/.test(e.message) ? e.message : 'Invio non riuscito: controlla la connessione o l\'indirizzo del servizio.'; }
+  } finally { sending = false; }
+}
 async function sharePdf(r) {
   const f = pdfFile(r);
   if (!cDl && navigator.canShare && navigator.canShare({ files: [f] })) {
@@ -582,6 +615,26 @@ $('#xlsBtn').onclick = () => {
 };
 
 /* ---------- impostazioni e backup ---------- */
+function loadMail() {
+  $('#sMailUrl').value = S.set.mailUrl || ''; $('#sAuto').checked = !!S.set.autoSend;
+  $('#mailCodeBox').hidden = !!A.code;
+  $('#mailStatus').textContent = S.set.mailUrl ? (A.code ? 'Invio automatico configurato.' : "Manca il codice dell'associazione su questo telefono.") : 'Non configurato: le ricevute si inviano con la condivisione del telefono.';
+}
+$('#sAuto').onchange = () => { S.set.autoSend = $('#sAuto').checked; save(); };
+$('#mailSave').onclick = async () => {
+  const url = $('#sMailUrl').value.trim(), st = $('#mailStatus');
+  if (url && !/^https:\/\/script\.google(usercontent)?\.com\//.test(url)) { st.textContent = "L'indirizzo deve iniziare con https://script.google.com/"; return; }
+  if (!A.code) {
+    const c = normCode($('#sMailCode').value);
+    if (c) { if ((await kdf(c, APP_SALT, 150000)) !== APP_HASH) { st.textContent = 'Codice non corretto.'; return; } A.code = c; saveA(); }
+  }
+  S.set.mailUrl = url; S.set.autoSend = $('#sAuto').checked; save(); loadMail();
+  if (!url) return toast('Invio automatico disattivato');
+  if (!A.code) return;
+  st.textContent = 'Provo il collegamento…';
+  try { await callMail({ code: A.code, ping: true }); st.textContent = '✓ Collegamento riuscito: le email partiranno dalla Gmail dell\'associazione.'; }
+  catch (e) { st.textContent = '✗ ' + (/Failed to fetch|JSON|NetworkError/.test(e.message) ? "Servizio non raggiungibile: controlla l'indirizzo e che sia pubblicato per «Chiunque»." : e.message); }
+};
 const SF = { ente: 'sEnte', ind: 'sInd', cf: 'sCf', luogo: 'sLuogo', firma: 'sFirma', caus: 'sCaus', ogg: 'sOgg', testo: 'sTesto', ogg_qa: 'sOggQa', testo_qa: 'sTestoQa', ogg_el: 'sOggEl', testo_el: 'sTestoEl', ogg_mer: 'sOggMer', testo_mer: 'sTestoMer' };
 function loadSet() { for (const k in SF) $('#' + SF[k]).value = S.set[k] || ''; }
 $('#setForm').onsubmit = e => { e.preventDefault(); for (const k in SF) S.set[k] = $('#' + SF[k]).value.trim(); if (!S.set.ogg) S.set.ogg = DEF_SET.ogg; if (!S.set.testo) S.set.testo = DEF_SET.testo; save(); loadSet(); toast('Impostazioni salvate'); };
@@ -674,7 +727,7 @@ function lockUI(mode) {
   i1.setAttribute('aria-label', T[3]); i1.placeholder = mode === 'new' ? 'PIN' : ''; i2.placeholder = 'Ripeti il PIN'; i2.setAttribute('aria-label', 'Ripeti il PIN');
   setTimeout(() => i1.focus(), 50);
 }
-function unlock() { document.body.classList.remove('locked'); lkMode = ''; refresh(); }
+function unlock() { document.body.classList.remove('locked'); lkMode = ''; loadMail(); refresh(); }
 function needLock() { if (!A.act) return lockUI('code'); if (!A.pin) return lockUI('new'); lockUI('pin'); }
 $('#lkForm').onsubmit = async e => {
   e.preventDefault();
@@ -685,7 +738,7 @@ $('#lkForm').onsubmit = async e => {
   try {
     if (lkMode === 'code' || lkMode === 'reset') {
       if ((await kdf(normCode(v1), APP_SALT, 150000)) !== APP_HASH) { fail(err, 'Codice non corretto.'); return; }
-      fails = 0; A.act = true; if (lkMode === 'reset') { delete A.pin; delete A.salt; } saveA(); lockUI('new');
+      fails = 0; A.act = true; A.code = normCode(v1); if (lkMode === 'reset') { delete A.pin; delete A.salt; } saveA(); lockUI('new');
     } else if (lkMode === 'new') {
       if (!/^\d{4,8}$/.test(v1)) { err.textContent = 'Il PIN deve avere da 4 a 8 cifre.'; return; }
       if (v1 !== v2) { err.textContent = 'I due PIN non coincidono.'; return; }
@@ -707,7 +760,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) { hiddenAt = Date.now(); return; }
   if (!lkMode && hiddenAt && Date.now() - hiddenAt >= A.auto * 60000) needLock();
 });
-needLock();
+needLock(); loadMail();
 
 loadSet(); resetForm(); renderDash();
 }
