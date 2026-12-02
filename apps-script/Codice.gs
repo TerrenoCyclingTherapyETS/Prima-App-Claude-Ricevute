@@ -5,6 +5,10 @@
  * Riceve dall'app la ricevuta in PDF e la spedisce al destinatario
  * dalla Gmail dell'associazione. Le email inviate restano in "Inviati".
  *
+ * Mittente: EMAIL_MITTENTE (amministrazione@terrenocyclingtherapy.com).
+ * Lo script va creato accedendo a Google con quell'indirizzo, oppure con
+ * una Gmail che lo abbia come alias in "Invia messaggio come".
+ *
  * Configurazione (una volta sola):
  *  1. Impostazioni progetto (icona ingranaggio) → Proprietà script →
  *     aggiungi la proprietà  CODICE  con il codice dell'associazione.
@@ -15,6 +19,7 @@
  */
 
 const MITTENTE = 'Terreno Cycling Therapy';   // nome mostrato come mittente
+const EMAIL_MITTENTE = 'amministrazione@terrenocyclingtherapy.com'; // indirizzo da cui partono le ricevute
 const LIMITE_GIORNALIERO = 90;                  // Gmail gratuito: circa 100 email al giorno
 
 function doPost(e) {
@@ -24,7 +29,11 @@ function doPost(e) {
     const codice = norm(props.getProperty('CODICE'));
     if (!codice || norm(d.code) !== codice) return risposta({ ok: false, error: 'codice' });
 
-    if (d.ping) return risposta({ ok: true, quota: MailApp.getRemainingDailyQuota() });
+    if (d.ping) {
+      const m = mittente();
+      if (!m) return risposta({ ok: false, error: 'mittente' });
+      return risposta({ ok: true, quota: MailApp.getRemainingDailyQuota(), from: m });
+    }
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.to || '')) return risposta({ ok: false, error: 'email' });
     if (!d.pdf) return risposta({ ok: false, error: 'allegato mancante' });
@@ -38,10 +47,11 @@ function doPost(e) {
 
       const nomeFile = String(d.filename || 'ricevuta.pdf').replace(/[^\w.\-]+/g, '_');
       const pdf = Utilities.newBlob(Utilities.base64Decode(d.pdf), 'application/pdf', nomeFile);
-      GmailApp.sendEmail(d.to, String(d.subject || 'Ricevuta').slice(0, 200), String(d.body || ''), {
-        attachments: [pdf],
-        name: MITTENTE
-      });
+      const m = mittente();
+      if (!m) return risposta({ ok: false, error: 'mittente' });
+      const opz = { attachments: [pdf], name: MITTENTE, replyTo: EMAIL_MITTENTE };
+      if (m !== account()) opz.from = m;   // invio tramite alias "Invia come"
+      GmailApp.sendEmail(d.to, String(d.subject || 'Ricevuta').slice(0, 200), String(d.body || ''), opz);
       props.setProperty(chiave, String(inviati + 1));
     } finally {
       lock.releaseLock();
@@ -59,7 +69,23 @@ function doGet() {
 /** Da eseguire una volta dall'editor per concedere i permessi Gmail. */
 function autorizza() {
   Logger.log('Email ancora inviabili oggi: ' + MailApp.getRemainingDailyQuota());
-  GmailApp.getAliases();
+  const m = mittente();
+  Logger.log(m ? 'OK: le ricevute partiranno da ' + m
+               : 'ATTENZIONE: questo account (' + account() + ') non può inviare come ' + EMAIL_MITTENTE +
+                 '. Accedi con ' + EMAIL_MITTENTE + ' oppure aggiungilo in Gmail → Impostazioni → Account → "Invia messaggio come".');
+}
+
+/** Account Google che esegue lo script. */
+function account() {
+  return String(Session.getEffectiveUser().getEmail() || '').toLowerCase();
+}
+
+/** Indirizzo da usare come mittente, o '' se l'account non può usarlo. */
+function mittente() {
+  const voluto = EMAIL_MITTENTE.toLowerCase();
+  if (account() === voluto) return voluto;
+  const alias = GmailApp.getAliases().map(a => a.toLowerCase());
+  return alias.indexOf(voluto) >= 0 ? voluto : '';
 }
 
 function norm(v) {
