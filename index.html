@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#111111">
+<meta name="theme-color" content="#FFD000">
 <title>Terreno – Ricevute</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -15,12 +15,12 @@
    COLOUR/TYPE: bianco, nero inchiostro, verde "inviata", Bebas Neue come il logo
    LAYOUT: app a schermo singolo, barra in basso a 4 voci */
 @font-face{font-family:Bebas;src:url(bebas.woff2) format('woff2');font-display:swap}
-:root{--bg:#fff;--ink:#111;--mut:#6b6b6b;--line:#e3e3e3;--soft:#f4f4f2;--ok:#17834a;--okbg:#e5f4ea;--warn:#b54708;--warnbg:#fff3e0;--bad:#c0262d;
+:root{--bg:#fff;--ink:#111;--acc:#FFD000;--accd:#E3B800;--on:#111;--mut:#6b6b6b;--line:#e3e3e3;--soft:#f4f4f2;--ok:#17834a;--okbg:#e5f4ea;--warn:#b54708;--warnbg:#fff3e0;--bad:#c0262d;
 --safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Roboto,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent}
 body{padding-bottom:calc(76px + var(--safe-b))}
-header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--ink);padding:calc(10px + var(--safe-t)) 16px 10px;display:flex;align-items:center;gap:12px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:4px solid var(--acc);padding:calc(10px + var(--safe-t)) 16px 10px;display:flex;align-items:center;gap:12px}
 header img{height:38px}
 header h1{font:400 26px/1 Bebas,Impact,sans-serif;letter-spacing:.04em;margin:0}
 header small{display:block;color:var(--mut);font-size:12px;letter-spacing:.02em}
@@ -28,10 +28,10 @@ main{max-width:760px;margin:0 auto;padding:16px}
 .view{display:none}.view.on{display:block}
 h2{font:400 34px/1.05 Bebas,Impact,sans-serif;letter-spacing:.03em;margin:6px 0 14px}
 h3{font-size:15px;margin:22px 0 8px;color:var(--mut);font-weight:600}
-nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--ink);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:var(--safe-b)}
-nav button{background:none;border:0;color:#bbb;font:600 11px/1.2 system-ui,sans-serif;padding:10px 4px 12px;min-height:60px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--acc);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:var(--safe-b)}
+nav button{background:none;border:0;color:#5c4b00;font:600 11px/1.2 system-ui,sans-serif;padding:10px 4px 12px;min-height:60px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
 nav button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2}
-nav button.on{color:#fff}
+nav button.on{color:var(--on);box-shadow:inset 0 3px 0 var(--on)}
 nav button.on svg{stroke-width:2.6}
 label{display:block;font-size:14px;font-weight:600;margin:14px 0 6px}
 input,select,textarea{width:100%;font:16px system-ui,sans-serif;padding:12px;border:1.5px solid #cfcfcf;border-radius:10px;background:#fff;color:var(--ink);min-height:48px}
@@ -39,12 +39,12 @@ textarea{min-height:150px;resize:vertical}
 input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid #111;outline-offset:1px;border-color:#111}
 .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 .row>div>label{margin-top:14px}
-.seg{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--ink);border-radius:12px;overflow:hidden}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--accd);border-radius:12px;overflow:hidden}
 .seg button{border:0;background:#fff;font:700 16px system-ui,sans-serif;padding:12px;min-height:50px;cursor:pointer;color:var(--ink)}
-.seg button.on{background:var(--ink);color:#fff}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:2px solid var(--ink);background:var(--ink);color:#fff;font:700 16px system-ui,sans-serif;padding:12px 18px;border-radius:12px;min-height:50px;cursor:pointer;text-decoration:none}
-.btn.ghost{background:#fff;color:var(--ink)}
-.btn.ok{background:var(--ok);border-color:var(--ok)}
+.seg button.on{background:var(--acc);color:var(--on)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:2px solid var(--acc);background:var(--acc);color:var(--on);font:700 16px system-ui,sans-serif;padding:12px 18px;border-radius:12px;min-height:50px;cursor:pointer;text-decoration:none}
+.btn.ghost{background:#fff;color:var(--ink);border-color:var(--accd)}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
 .btn.danger{background:#fff;color:var(--bad);border-color:var(--bad)}
 .btn.wide{width:100%}
 .btn:disabled{opacity:.4}
@@ -53,24 +53,24 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid #
 .alert{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:14px;margin-top:10px}
 .big{font:400 56px/1 Bebas,Impact,sans-serif;letter-spacing:.02em;white-space:nowrap}
 .kpis{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
-.kpi{border:2px solid var(--ink);border-radius:14px;padding:14px}
-.kpi.hero{grid-column:1/-1;background:var(--ink);color:#fff}
+.kpi{border:2px solid var(--accd);border-radius:14px;padding:14px}
+.kpi.hero{grid-column:1/-1;background:var(--acc);border-color:var(--acc);color:var(--on)}
 .kpi .lab{font-size:13px;font-weight:600;opacity:.75}
 .kpi .val{font:400 34px/1.1 Bebas,Impact,sans-serif;letter-spacing:.02em;white-space:nowrap}
 .kpi.hero .val{font-size:clamp(48px,14vw,72px)}
 .kpi.click{cursor:pointer}
-.split{display:flex;height:14px;border-radius:7px;overflow:hidden;background:#333;margin:12px 0 6px}
-.split i{display:block;background:#fff}
+.split{display:flex;height:14px;border-radius:7px;overflow:hidden;background:rgba(0,0,0,.16);margin:12px 0 6px}
+.split i{display:block;background:var(--on)}
 .legend{display:flex;justify-content:space-between;font-size:13px;gap:8px;flex-wrap:wrap}
-.months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;align-items:end;height:150px;border-bottom:2px solid var(--ink);padding-top:18px}
+.months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;align-items:end;height:150px;border-bottom:2px solid var(--accd);padding-top:18px}
 .months div{position:relative;height:100%;display:flex;align-items:flex-end}
-.months b{display:block;width:100%;background:var(--ink);border-radius:4px 4px 0 0;min-height:2px}
+.months b{display:block;width:100%;background:var(--acc);box-shadow:inset 0 0 0 1px var(--accd);border-radius:4px 4px 0 0;min-height:2px}
 .months b.zero{background:var(--line)}
 .mlab{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;font-size:11px;color:var(--mut);text-align:center;margin-top:4px}
 .mnote{font-size:13px;color:var(--mut);min-height:20px;margin-top:6px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px}
-.chip{flex:none;border:1.5px solid var(--ink);background:#fff;border-radius:99px;padding:8px 14px;font:600 14px system-ui,sans-serif;min-height:40px;cursor:pointer;color:var(--ink)}
-.chip.on{background:var(--ink);color:#fff}
+.chip{flex:none;border:1.5px solid var(--accd);background:#fff;border-radius:99px;padding:8px 14px;font:600 14px system-ui,sans-serif;min-height:40px;cursor:pointer;color:var(--ink)}
+.chip.on{background:var(--acc);border-color:var(--acc);color:var(--on)}
 .list{display:grid;gap:10px}
 .rc{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;background:#fff;text-align:left;width:100%;font:inherit;color:inherit}
 .rc:active{background:var(--soft)}
@@ -95,25 +95,25 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid #
 .sheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center}
 .sheet.on{display:flex}
 .panel{background:#fff;width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 18px calc(22px + var(--safe-b))}
-.receipt{border:2px solid var(--ink);border-radius:6px;padding:16px;position:relative;background:#fff}
-.receipt:before{content:"";position:absolute;left:-2px;right:-2px;top:-10px;height:10px;background:radial-gradient(circle at 6px 10px,transparent 5px,var(--ink) 5px 6px,transparent 6px) repeat-x;background-size:12px 10px}
+.receipt{border:2px solid var(--accd);border-radius:6px;padding:16px;position:relative;background:#fff}
+.receipt:before{content:"";position:absolute;left:-2px;right:-2px;top:-10px;height:10px;background:radial-gradient(circle at 6px 10px,transparent 5px,var(--accd) 5px 6px,transparent 6px) repeat-x;background-size:12px 10px}
 .receipt .top2{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:8px}
 .receipt .top2 b{font:400 28px/1 Bebas,Impact,sans-serif;letter-spacing:.03em}
 .kv{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:4px 10px;font-size:15px}
 .kv dt{color:var(--mut)}.kv dd{margin:0;font-weight:600;overflow-wrap:anywhere}
-.toast{position:fixed;left:50%;bottom:calc(84px + var(--safe-b));transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-size:15px;z-index:30;opacity:0;pointer-events:none;transition:opacity .2s;max-width:92vw;text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(84px + var(--safe-b));transform:translateX(-50%);background:var(--acc);color:var(--on);box-shadow:0 4px 18px rgba(0,0,0,.18);padding:12px 18px;border-radius:12px;font-size:15px;z-index:30;opacity:0;pointer-events:none;transition:opacity .2s;max-width:92vw;text-align:center}
 .toast.on{opacity:1}
 .install{display:none;margin-bottom:14px}
 .calhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
 .calhead h2{margin:0;text-transform:capitalize}
 .calnav{display:flex;gap:8px}
-.calnav button{width:46px;height:46px;border-radius:12px;border:2px solid var(--ink);background:#fff;font:700 20px system-ui;cursor:pointer;color:var(--ink)}
+.calnav button{width:46px;height:46px;border-radius:12px;border:2px solid var(--accd);background:#fff;font:700 20px system-ui;cursor:pointer;color:var(--ink)}
 .caltot{font-size:14px;color:var(--mut);margin:0 0 12px}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .cal .wd{font-size:12px;font-weight:700;color:var(--mut);text-align:center;padding:4px 0}
 .cal .d{aspect-ratio:1/1.05;border:1.5px solid var(--line);border-radius:10px;background:#fff;padding:4px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;cursor:pointer;font:600 14px system-ui;color:var(--ink);text-align:left;overflow:hidden}
 .cal .d.out{visibility:hidden}
-.cal .d.has{background:var(--ink);color:#fff;border-color:var(--ink)}
+.cal .d.has{background:var(--acc);color:var(--on);border-color:var(--accd)}
 .cal .d.today{outline:2.5px solid var(--ok);outline-offset:-1px}
 .cal .d.sel{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--ink)}
 .cal .d small{font-size:10px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
@@ -123,12 +123,36 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid #
 .yoy{font-size:13px;margin-top:8px;opacity:.85}
 details.mt{border:1.5px solid var(--line);border-radius:12px;padding:4px 14px 14px;margin-top:10px}
 details.mt summary{font-weight:700;padding:12px 0 4px;cursor:pointer;min-height:44px}
+/* blocco accesso */
+body.locked>header,body.locked>main,body.locked>nav,body.locked>.sheet{display:none!important}
+#lock{position:fixed;inset:0;z-index:50;background:var(--bg);display:none;overflow:auto;padding:calc(24px + var(--safe-t)) 20px calc(24px + var(--safe-b))}
+body.locked #lock{display:block}
+#lock .box{max-width:380px;margin:0 auto;text-align:center}
+#lock img{width:min(240px,70vw);margin:8px auto 18px;display:block}
+#lock h2{margin:0 0 6px}
+#lock p{color:var(--mut);margin:0 0 18px}
+#lock input{text-align:center;font-size:22px;letter-spacing:.25em;margin-bottom:12px}
+#lock input.code{letter-spacing:.06em;text-transform:uppercase;font-size:18px}
+#lock .err{color:var(--bad);font-weight:600;min-height:24px;margin:4px 0 10px}
+#lock .link{background:none;border:0;color:var(--ink);text-decoration:underline;font:600 15px system-ui;margin-top:16px;min-height:44px;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.toast{transition:none}}
 @media(min-width:700px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}.kpi.hero{grid-column:span 2}.sheet{align-items:center}.panel{border-radius:20px}}
 @media(max-width:380px){.row{grid-template-columns:1fr}.kv{grid-template-columns:1fr}.kv dt{margin-top:6px}}
 </style>
 </head>
 <body>
+<div id="lock" role="dialog" aria-modal="true" aria-labelledby="lkT">
+  <form class="box" id="lkForm" autocomplete="off" novalidate>
+    <img src="logo.jpg" alt="Terreno Cycling Therapy">
+    <h2 id="lkT">Accesso</h2>
+    <p id="lkMsg"></p>
+    <input id="lkIn1" type="password" autocomplete="off">
+    <input id="lkIn2" type="password" autocomplete="off" hidden>
+    <div class="err" id="lkErr" role="alert"></div>
+    <button class="btn wide" type="submit" id="lkBtn">Entra</button>
+    <button class="link" type="button" id="lkForgot" hidden>Ho dimenticato il PIN</button>
+  </form>
+</div>
 <header>
   <img src="logo.jpg" alt="Terreno Cycling Therapy">
   <div><h1>Ricevute</h1><small>Pagamenti e ricevute</small></div>
@@ -238,6 +262,18 @@ details.mt summary{font-weight:700;padding:12px 0 4px;cursor:pointer;min-height:
         <label for="sTestoMer">Testo</label><textarea id="sTestoMer"></textarea></details>
       <div class="actions"><button class="btn wide" type="submit">Salva impostazioni</button></div>
     </form>
+    <h3>Invio automatico email</h3>
+    <p class="hint">Le email partono da amministrazione@terrenocyclingtherapy.com tramite il servizio Google Apps Script collegato.</p>
+    <label for="sMailUrl">Indirizzo del servizio di invio (URL Apps Script)</label>
+    <input id="sMailUrl" type="url" inputmode="url" autocapitalize="off" placeholder="https://script.google.com/macros/s/…/exec">
+    <label class="chk" style="display:flex;gap:10px;align-items:center;font-weight:600;margin-top:14px"><input id="sAuto" type="checkbox" style="width:24px;min-height:24px;height:24px"> Invia subito la ricevuta quando registro un pagamento</label>
+    <div id="mailCodeBox" hidden><label for="sMailCode">Codice dell'associazione (serve per autorizzare l'invio)</label><input id="sMailCode" autocapitalize="characters"></div>
+    <p class="hint" id="mailStatus"></p>
+    <div class="actions"><button class="btn ghost wide" id="mailSave" type="button">Salva e prova il collegamento</button></div>
+    <h3>Sicurezza</h3>
+    <label for="sLock">Blocco automatico dopo</label>
+    <select id="sLock"><option value="0">Subito, ogni volta che esci dall'app</option><option value="1">1 minuto</option><option value="5">5 minuti</option><option value="15">15 minuti</option><option value="60">1 ora</option></select>
+    <div class="actions"><button class="btn ghost wide" id="chgPin" type="button">Cambia PIN</button><button class="btn ghost wide" id="lockNow" type="button">Blocca ora</button></div>
     <h3>Backup dei dati</h3>
     <p class="hint">I dati restano solo su questo telefono. Fai un backup ogni tanto (o prima di cambiare telefono).</p>
     <div class="actions">
@@ -444,8 +480,8 @@ function openDetail(id, fresh) {
     </dl>
   </div>
   <div class="actions">
-    <button class="btn ok wide" id="aShare">Invia PDF per email</button>
-    ${r.email ? '' : '<p class="hint" style="margin:0">Nessuna email salvata: potrai scegliere il destinatario nell\'app di posta.</p>'}
+    ${S.set.mailUrl && r.email ? `<button class="btn ok wide" id="aAuto">${r.inviata ? 'Invia di nuovo per email' : 'Invia email a ' + esc(r.email)}</button><p class="hint" id="aAutoMsg" style="margin:0"></p><button class="btn ghost wide" id="aShare">Condividi PDF con un'altra app</button>` : `<button class="btn ok wide" id="aShare">Invia PDF per email</button>`}
+    ${r.email ? '' : '<p class="hint" style="margin:0">Nessuna email salvata: aggiungila con "Modifica" per l\'invio automatico, oppure scegli il destinatario nell\'app di posta.</p>'}
     <div class="row" style="gap:10px"><button class="btn ghost" id="aDown">Scarica PDF</button><button class="btn ghost" id="aEdit">Modifica</button></div>
     ${mail ? `<a class="btn ghost wide" id="aMail" href="${esc(mail)}">Apri email (senza allegato)</a>` : ''}
     <button class="btn ghost wide" id="aSent">${r.inviata ? 'Segna come da inviare' : 'Segna come inviata'}</button>
@@ -457,6 +493,8 @@ function openDetail(id, fresh) {
   $('#aEdit').onclick = () => editReceipt(id);
   $('#aDown').onclick = () => { const f = pdfFile(r); dl(f, f.name); };
   $('#aShare').onclick = () => sharePdf(r);
+  if ($('#aAuto')) $('#aAuto').onclick = () => sendAuto(r);
+  if (fresh && S.set.mailUrl && S.set.autoSend && r.email && !r.inviata) sendAuto(r);
   $('#aSent').onclick = () => { r.inviata = r.inviata ? null : new Date().toISOString(); save(); openDetail(id); refresh(); };
   const del = $('#aDel');
   del.onclick = () => {
@@ -511,6 +549,29 @@ if (window.claude && claude.use) claude.use('downloads').then(d => cDl = d).catc
 function dl(blob, name) {
   if (cDl) { cDl.save({ filename: name, data: blob }).catch(e => { if (e && e.code !== 'declined') toast('Download non disponibile qui'); }); return; }
   const u = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); }
+function b64(blob) { return new Promise((ok, ko) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(',')[1]); fr.onerror = ko; fr.readAsDataURL(blob); }); }
+const MAIL_ERR = { mittente: "Il servizio non è autorizzato a inviare da amministrazione@terrenocyclingtherapy.com.", codice: "Codice dell'associazione non accettato dal servizio di invio.", email: "Indirizzo email del destinatario non valido.", limite: "Raggiunto il limite giornaliero di email: riprova domani." };
+async function callMail(payload) {
+  const res = await fetch(S.set.mailUrl, { method: 'POST', body: JSON.stringify(payload) });
+  const d = await res.json(); if (!d.ok) throw new Error(MAIL_ERR[d.error] || ('Errore del servizio: ' + d.error)); return d;
+}
+let sending = false;
+async function sendAuto(r) {
+  const btn = $('#aAuto'), msg = $('#aAutoMsg');
+  if (sending) return;
+  if (!A.code) { toast("Inserisci il codice dell'associazione in Impostazioni → Invio automatico"); closeSheet(); show('set'); return; }
+  if (!navigator.onLine) { if (msg) msg.textContent = 'Sei offline: invia quando torna la connessione.'; return; }
+  sending = true; if (btn) { btn.disabled = true; btn.textContent = 'Invio in corso…'; } if (msg) msg.textContent = '';
+  try {
+    const f = pdfFile(r);
+    await callMail({ code: A.code, to: r.email, subject: fill(mailTpl(r, 'ogg'), r), body: fill(mailTpl(r, 'testo'), r), filename: f.name, pdf: await b64(f), num: r.num });
+    r.inviata = new Date().toISOString(); r.via = 'auto'; save();
+    toast('Email inviata a ' + r.email); openDetail(r.id); refresh();
+  } catch (e) {
+    if (btn) { btn.disabled = false; btn.textContent = 'Riprova invio'; }
+    if (msg) { msg.style.color = 'var(--bad)'; msg.textContent = e.message && !/Failed to fetch|NetworkError|JSON/.test(e.message) ? e.message : 'Invio non riuscito: controlla la connessione o l\'indirizzo del servizio.'; }
+  } finally { sending = false; }
+}
 async function sharePdf(r) {
   const f = pdfFile(r);
   if (!cDl && navigator.canShare && navigator.canShare({ files: [f] })) {
@@ -554,6 +615,26 @@ $('#xlsBtn').onclick = () => {
 };
 
 /* ---------- impostazioni e backup ---------- */
+function loadMail() {
+  $('#sMailUrl').value = S.set.mailUrl || ''; $('#sAuto').checked = !!S.set.autoSend;
+  $('#mailCodeBox').hidden = !!A.code;
+  $('#mailStatus').textContent = S.set.mailUrl ? (A.code ? 'Invio automatico configurato.' : "Manca il codice dell'associazione su questo telefono.") : 'Non configurato: le ricevute si inviano con la condivisione del telefono.';
+}
+$('#sAuto').onchange = () => { S.set.autoSend = $('#sAuto').checked; save(); };
+$('#mailSave').onclick = async () => {
+  const url = $('#sMailUrl').value.trim(), st = $('#mailStatus');
+  if (url && !/^https:\/\/script\.google(usercontent)?\.com\//.test(url)) { st.textContent = "L'indirizzo deve iniziare con https://script.google.com/"; return; }
+  if (!A.code) {
+    const c = normCode($('#sMailCode').value);
+    if (c) { if ((await kdf(c, APP_SALT, 150000)) !== APP_HASH) { st.textContent = 'Codice non corretto.'; return; } A.code = c; saveA(); }
+  }
+  S.set.mailUrl = url; S.set.autoSend = $('#sAuto').checked; save(); loadMail();
+  if (!url) return toast('Invio automatico disattivato');
+  if (!A.code) return;
+  st.textContent = 'Provo il collegamento…';
+  try { const d = await callMail({ code: A.code, ping: true }); st.textContent = '✓ Collegamento riuscito: le email partiranno da ' + (d.from || 'amministrazione@terrenocyclingtherapy.com') + '.'; }
+  catch (e) { st.textContent = '✗ ' + (/Failed to fetch|JSON|NetworkError/.test(e.message) ? "Servizio non raggiungibile: controlla l'indirizzo e che sia pubblicato per «Chiunque»." : e.message); }
+};
 const SF = { ente: 'sEnte', ind: 'sInd', cf: 'sCf', luogo: 'sLuogo', firma: 'sFirma', caus: 'sCaus', ogg: 'sOgg', testo: 'sTesto', ogg_qa: 'sOggQa', testo_qa: 'sTestoQa', ogg_el: 'sOggEl', testo_el: 'sTestoEl', ogg_mer: 'sOggMer', testo_mer: 'sTestoMer' };
 function loadSet() { for (const k in SF) $('#' + SF[k]).value = S.set[k] || ''; }
 $('#setForm').onsubmit = e => { e.preventDefault(); for (const k in SF) S.set[k] = $('#' + SF[k]).value.trim(); if (!S.set.ogg) S.set.ogg = DEF_SET.ogg; if (!S.set.testo) S.set.testo = DEF_SET.testo; save(); loadSet(); toast('Impostazioni salvate'); };
@@ -615,6 +696,71 @@ function checkYear() {
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkYear(); });
 setInterval(checkYear, 60000);
+
+/* ---------- accesso: codice associazione + PIN ---------- */
+const AUTH_KEY = 'terreno-auth-v1', APP_SALT = 'terreno-ricevute-v1', APP_HASH = '98fa3611f0f5519e9bd56c9ac0e301a46e7ed6ad226d274fd905179434907790';
+let A = {}; try { A = JSON.parse(localStorage.getItem(AUTH_KEY)) || {}; } catch (e) {}
+const saveA = () => { try { localStorage.setItem(AUTH_KEY, JSON.stringify(A)); } catch (e) {} };
+if (A.auto == null) A.auto = 5;
+const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+async function kdf(text, salt, it) {
+  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(text), 'PBKDF2', false, ['deriveBits']);
+  return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode(salt), iterations: it }, k, 256));
+}
+const normCode = c => c.toUpperCase().replace(/[^A-Z0-9]/g, '');
+let lkMode = '', fails = 0, waitUntil = 0, hiddenAt = 0;
+function lockUI(mode) {
+  lkMode = mode; document.body.classList.add('locked'); closeSheet();
+  const i1 = $('#lkIn1'), i2 = $('#lkIn2');
+  i1.value = i2.value = ''; $('#lkErr').textContent = '';
+  const pin = mode !== 'code' && mode !== 'reset';
+  [i1, i2].forEach(i => { i.className = pin ? '' : 'code'; i.inputMode = pin ? 'numeric' : 'text'; i.type = pin ? 'password' : 'text'; i.maxLength = pin ? 8 : 40; });
+  i2.hidden = mode !== 'new';
+  $('#lkForgot').hidden = mode !== 'pin';
+  const T = {
+    code: ['Codice di accesso', "Inserisci il codice dell'associazione. Serve solo la prima volta su questo telefono.", 'Continua', 'Codice'],
+    new: ['Crea il tuo PIN', 'Scegli un PIN da 4 a 8 cifre: lo userai per aprire l\'app su questo telefono.', 'Salva PIN', 'Nuovo PIN'],
+    pin: ['Inserisci il PIN', '', 'Entra', 'PIN'],
+    reset: ['Reimposta PIN', "Per scegliere un nuovo PIN inserisci il codice dell'associazione. I dati restano.", 'Continua', 'Codice']
+  }[mode];
+  $('#lkT').textContent = T[0]; $('#lkMsg').textContent = T[1]; $('#lkBtn').textContent = T[2];
+  i1.setAttribute('aria-label', T[3]); i1.placeholder = mode === 'new' ? 'PIN' : ''; i2.placeholder = 'Ripeti il PIN'; i2.setAttribute('aria-label', 'Ripeti il PIN');
+  setTimeout(() => i1.focus(), 50);
+}
+function unlock() { document.body.classList.remove('locked'); lkMode = ''; loadMail(); refresh(); }
+function needLock() { if (!A.act) return lockUI('code'); if (!A.pin) return lockUI('new'); lockUI('pin'); }
+$('#lkForm').onsubmit = async e => {
+  e.preventDefault();
+  const v1 = $('#lkIn1').value.trim(), v2 = $('#lkIn2').value.trim(), err = $('#lkErr'); err.textContent = '';
+  if (Date.now() < waitUntil) { err.textContent = 'Troppi tentativi: riprova tra ' + Math.ceil((waitUntil - Date.now()) / 1000) + ' secondi.'; return; }
+  if (!window.crypto || !crypto.subtle) { err.textContent = 'Apri l\'app dal suo indirizzo https.'; return; }
+  $('#lkBtn').disabled = true;
+  try {
+    if (lkMode === 'code' || lkMode === 'reset') {
+      if ((await kdf(normCode(v1), APP_SALT, 150000)) !== APP_HASH) { fail(err, 'Codice non corretto.'); return; }
+      fails = 0; A.act = true; A.code = normCode(v1); if (lkMode === 'reset') { delete A.pin; delete A.salt; } saveA(); lockUI('new');
+    } else if (lkMode === 'new') {
+      if (!/^\d{4,8}$/.test(v1)) { err.textContent = 'Il PIN deve avere da 4 a 8 cifre.'; return; }
+      if (v1 !== v2) { err.textContent = 'I due PIN non coincidono.'; return; }
+      A.salt = hex(crypto.getRandomValues(new Uint8Array(16))); A.pin = await kdf(v1, A.salt, 100000); saveA();
+      unlock(); toast('PIN salvato');
+    } else if (lkMode === 'pin' || lkMode === 'old') {
+      if ((await kdf(v1, A.salt, 100000)) !== A.pin) { fail(err, 'PIN non corretto.'); return; }
+      fails = 0; if (lkMode === 'old') lockUI('new'); else unlock();
+    }
+  } finally { $('#lkBtn').disabled = false; }
+};
+function fail(err, m) { fails++; $('#lkIn1').value = ''; err.textContent = m; if (fails >= 5) { waitUntil = Date.now() + 30000 * (fails - 4); err.textContent = m + ' Troppi tentativi: attendi ' + 30 * (fails - 4) + ' secondi.'; } }
+$('#lkForgot').onclick = () => lockUI('reset');
+$('#lockNow').onclick = () => needLock();
+$('#chgPin').onclick = () => { lockUI('old'); $('#lkT').textContent = 'Cambia PIN'; $('#lkMsg').textContent = 'Inserisci il PIN attuale.'; $('#lkBtn').textContent = 'Continua'; $('#lkForgot').hidden = false; };
+$('#sLock').value = String(A.auto);
+$('#sLock').onchange = () => { A.auto = Number($('#sLock').value); saveA(); toast('Blocco automatico aggiornato'); };
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { hiddenAt = Date.now(); return; }
+  if (!lkMode && hiddenAt && Date.now() - hiddenAt >= A.auto * 60000) needLock();
+});
+needLock(); loadMail();
 
 loadSet(); resetForm(); renderDash();
 }
