@@ -626,7 +626,7 @@ $('#mailSave').onclick = async () => {
   if (url && !/^https:\/\/script\.google(usercontent)?\.com\//.test(url)) { st.textContent = "L'indirizzo deve iniziare con https://script.google.com/"; return; }
   if (!A.code) {
     const c = normCode($('#sMailCode').value);
-    if (c) { if ((await kdf(c, APP_SALT, 150000)) !== APP_HASH) { st.textContent = 'Codice non corretto.'; return; } A.code = c; saveA(); }
+    if (c) { if ((await kdf(c, APP_SALT, 150000)) !== APP_HASH) { st.textContent = 'Codice non corretto.'; return; } A.code = c; A.ch = APP_HASH; saveA(); }
   }
   S.set.mailUrl = url; S.set.autoSend = $('#sAuto').checked; save(); loadMail();
   if (!url) return toast('Invio automatico disattivato');
@@ -698,10 +698,11 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) chec
 setInterval(checkYear, 60000);
 
 /* ---------- accesso: codice associazione + PIN ---------- */
-const AUTH_KEY = 'terreno-auth-v1', APP_SALT = 'terreno-ricevute-v1', APP_HASH = '98fa3611f0f5519e9bd56c9ac0e301a46e7ed6ad226d274fd905179434907790';
+const AUTH_KEY = 'terreno-auth-v1', APP_SALT = 'terreno-ricevute-v1', APP_HASH = '7cd779b61bd4f8569273613be633e5895239c544eda25f50e09dc90a1b34addb';
 let A = {}; try { A = JSON.parse(localStorage.getItem(AUTH_KEY)) || {}; } catch (e) {}
 const saveA = () => { try { localStorage.setItem(AUTH_KEY, JSON.stringify(A)); } catch (e) {} };
 if (A.auto == null) A.auto = 5;
+if (A.act && A.ch !== APP_HASH) { A.act = false; delete A.code; saveA(); } // codice dell'associazione cambiato: va reinserito (il PIN resta)
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
 async function kdf(text, salt, it) {
   const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(text), 'PBKDF2', false, ['deriveBits']);
@@ -738,7 +739,7 @@ $('#lkForm').onsubmit = async e => {
   try {
     if (lkMode === 'code' || lkMode === 'reset') {
       if ((await kdf(normCode(v1), APP_SALT, 150000)) !== APP_HASH) { fail(err, 'Codice non corretto.'); return; }
-      fails = 0; A.act = true; A.code = normCode(v1); if (lkMode === 'reset') { delete A.pin; delete A.salt; } saveA(); lockUI('new');
+      fails = 0; A.act = true; A.ch = APP_HASH; A.code = normCode(v1); if (lkMode === 'reset') { delete A.pin; delete A.salt; } saveA(); lockUI(A.pin ? 'pin' : 'new');
     } else if (lkMode === 'new') {
       if (!/^\d{4,8}$/.test(v1)) { err.textContent = 'Il PIN deve avere da 4 a 8 cifre.'; return; }
       if (v1 !== v2) { err.textContent = 'I due PIN non coincidono.'; return; }
